@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  mcp-workflow-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mcp-workflow-server
+    restart: unless-stopped
+    stdin_open: true
+    stdout_open: true
+    volumes:
+      # Mount custom env.md for configuration
+      - ./env.md:/app/env.md:ro
+      # Mount custom templates if needed
+      - ./templates:/app/templates:ro
+      # Mount orchestration.md if exists
+      - ./orchestration.md:/app/orchestration.md:ro
+    environment:
+      - NODE_ENV=production
+    networks:
+      - mcp-network
+
+  # Development service with hot reload
+  mcp-workflow-server-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: mcp-workflow-server-dev
+    restart: unless-stopped
+    stdin_open: true
+    stdout_open: true
+    volumes:
+      - ./src:/app/src:ro
+      - ./env.md:/app/env.md:ro
+      - ./templates:/app/templates:ro
+      - ./orchestration.md:/app/orchestration.md:ro
+    environment:
+      - NODE_ENV=development
+    command: npm run dev
+    profiles:
+      - dev
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge
